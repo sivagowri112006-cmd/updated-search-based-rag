@@ -1,0 +1,74 @@
+/*
+ * Design Tokens — Paper-Printed Palette, Typography & Scale
+ * Only the 8 template hex colours are declared here; components consume tokens only.
+ */
+:root {
+  /* Core palette */
+  --bg: #F8F2DF;
+  --fg: #1E1A17;
+  --accent: #E3402D;
+  --tomato: #E3402D;
+  --sun: #F2B632;
+  --ink: #1E1A17;
+  --paper: #F8F2DF;
+  --sky: #8EC5E8;
+
+  /* Derived mixes & transparent states (strictly from the palette hues) */
+  --ink-soft: rgba(30, 26, 23, 0.84);
+  --ink-muted: rgba(30, 26, 23, 0.76);
+  --ink-line: rgba(30, 26, 23, 0.16);
+  --paper-tint: rgba(248, 242, 223, 0.88);
+  --paper-deep: color-mix(in srgb, var(--paper) 88%, var(--ink) 12%);
+  --sky-soft: color-mix(in srgb, var(--sky) 28%, var(--paper) 72%);
+  --sun-soft: color-mix(in srgb, var(--sun) 32%, var(--paper) 68%);
+  --tomato-soft: color-mix(in srgb, var(--tomato) 16%, var(--paper) 84%);
+  --focus-ring: color-mix(in srgb, var(--accent) 42%, transparent);
+
+  /* Typography */
+  --font-display: 'Bowlby One', 'Arial Black', sans-serif;
+  --font-hand: 'Gaegu', 'Comic Sans MS', cursive;
+  --font-text: 'Work Sans', system-ui, sans-serif;
+
+  /* Fluid type scale (375px -> 1440px) */
+  --text-hero: clamp(2.45rem, 6vw + 1rem, 5.75rem);
+  --text-h2: clamp(1.8rem, 2.7vw + 1.1rem, 3.35rem);
+  --text-h3: clamp(1.22rem, 1vw + 0.98rem, 1.75rem);
+  --text-lead: clamp(1.02rem, 0.45vw + 0.92rem, 1.28rem);
+  --text-body: clamp(0.95rem, 0.15vw + 0.91rem, 1.05rem);
+  --text-sm: clamp(0.82rem, 0.12vw + 0.79rem, 0.9rem);
+  --text-hand: clamp(1.3rem, 0.95vw + 1.02rem, 1.95rem);
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+  --space-9: 6rem;
+
+  /* Radii, borders & paper-printed hard offset shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --border-thin: 2px;
+  --border-thick: 3px;
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 6px 6px 0 var(--ink);
+  --shadow-lg: 10px 10px 0 var(--ink);
+  --shadow-3d: 0 18px 28px rgba(30, 26, 23, 0.18), 8px 8px 0 var(--ink);
+
+  /* Layout */
+  --container-max: 1240px;
+  --gutter: clamp(1rem, 3.2vw, 2.5rem);
+  --header-h: 76px;
+
+  /* Motion */
+  --dur-fast: 180ms;
+  --dur-enter: 540ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}

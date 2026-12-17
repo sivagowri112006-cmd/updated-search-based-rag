@@ -1,0 +1,270 @@
+/*
+ * Base Styles, Accessibility Landmarks, Paper Texture & 3D Depth Utilities
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--text-body);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Subtle paper-printed grain from the hosted template texture */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("https://www.draftly.space/preset-sites/scruff-and-co/media/pattern.jpg");
+  background-size: 420px auto;
+  background-repeat: repeat;
+  opacity: 0.08;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin-top: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 200;
+  padding: var(--space-3) var(--space-4);
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  border: var(--border-thin) solid var(--paper);
+  transition: transform var(--dur-fast) var(--ease-out), top var(--dur-fast) var(--ease-out);
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--focus-ring);
+}
+
+.container {
+  width: min(100% - (var(--gutter) * 2), var(--container-max));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+  position: relative;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-family: var(--font-hand);
+  font-size: var(--text-hand);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+  margin-bottom: var(--space-2);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-4);
+}
+
+.hand-accent {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  text-transform: lowercase;
+  display: inline-block;
+  padding: 0.05em 0.32em;
+  margin-inline: 0.08em;
+  background: var(--sun);
+  color: var(--ink);
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-3deg);
+  vertical-align: middle;
+}
+
+.hand-accent--sky {
+  background: var(--sky);
+  transform: rotate(2.5deg);
+}
+
+.hand-accent--tomato {
+  background: var(--tomato);
+  color: var(--paper);
+  transform: rotate(-2deg);
+}
+
+/* Printed buttons with tactile 3D paper-press feel */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.72rem 1.35rem;
+  font-family: var(--font-text);
+  font-weight: 700;
+  font-size: var(--text-body);
+  text-decoration: none;
+  cursor: pointer;
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
+}
+
+.btn--primary {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+.btn--sun {
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.btn--sky {
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translate3d(-2px, -3px, 0);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate3d(2px, 2px, 0);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 3D Tilt Card Surface */
+.card-3d {
+  position: relative;
+  background: var(--paper);
+  border: var(--border-thin) solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translate3d(0, var(--lift, 0px), 0);
+  transition: transform 220ms var(--ease-out);
+  will-change: transform;
+}
+
+.card-3d:hover {
+  --lift: -4px;
+}
+
+.card-3d__depth {
+  transform: translateZ(18px);
+}
+
+/* Scroll reveal animation (transform + opacity only) */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity var(--dur-enter) var(--ease-out), transform var(--dur-enter) var(--ease-out);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card-3d {
+    transform: none !important;
+  }
+}

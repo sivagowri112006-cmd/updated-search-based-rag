@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GIGGLEBOT — 3D Web-Connected LLM Chatbot</title>
+  <meta name="description" content="3D paper-printed LLM chatbot connected to many websites in real time with cited sources and optional document search.">
+  <meta name="theme-color" content="#F8F2DF">
+  <link rel="canonical" href="/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E3402D' stroke='%231E1A17' stroke-width='4'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='26' fill='%23F8F2DF'%3EGB%3C/text%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Gaegu:wght@400;700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/base.css">
+  <link rel="stylesheet" href="/styles/sections.css">
+</head>
+<body class="app-body">
+  <a class="skip-link" href="#chat-input">Skip to chat input</a>
+
+  <header class="site-header">
+    <div class="container site-header__bar">
+      <div class="brand-group">
+        <a class="brand-mark" href="/">
+          <span class="brand-mark__badge" aria-hidden="true">GB</span>
+          <span>GIGGLEBOT</span>
+        </a>
+        <span class="brand-subtitle">3D LLM Chatbot connected to many websites</span>
+      </div>
+
+      <div class="header-pills">
+        <span class="chat-status-pill" id="studio-key-badge">Connecting...</span>
+        <span class="chat-status-pill" id="studio-backpack-badge">Backpack: Empty</span>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="chatbot-sidebar" data-nav-toggle>
+          Controls
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="app-main">
+    <div class="container app-shell" id="studio">
+      <!-- Compact Left Control Sidebar with 3D WebGL Mascot -->
+      <aside class="studio-panel app-sidebar" id="chatbot-sidebar" aria-label="Chatbot and web search controls" data-nav-menu>
+        <!-- Interactive 3D Mascot Viewport -->
+        <div class="stage-3d stage-3d--compact">
+          <div class="stage-3d__canvas" id="hero-3d-canvas" role="img" aria-label="Interactive 3D chatbot mascot. Drag to spin."></div>
+          <div class="stage-3d__hud">
+            <div class="stage-3d__buddy-pills" role="group" aria-label="Switch 3D buddy">
+              <button type="button" class="pill-btn is-active" data-hero-buddy="Beep-Boop Bob" aria-pressed="true">Bob</button>
+              <button type="button" class="pill-btn" data-hero-buddy="Professor Dino" aria-pressed="false">Dino</button>
+              <button type="button" class="pill-btn" data-hero-buddy="Captain Sparkle" aria-pressed="false">Sparkle</button>
+              <button type="button" class="pill-btn" data-hero-buddy="Sir Ribbit" aria-pressed="false">Ribbit</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group control-group--highlight">
+          <label class="toggle-row" for="studio-web-search">
+            <input type="checkbox" id="studio-web-search" checked>
+            <span>Search many websites (Live Web)</span>
+          </label>
+          <p class="control-hint">Searches Wikipedia, Web, News, and Science, reads top pages, and cites clickable links.</p>
+        </div>
+
+        <div class="control-group">
+          <label for="studio-buddy">Buddy voice</label>
+          <select class="field-select" id="studio-buddy">
+            <option value="Beep-Boop Bob">Beep-Boop Bob</option>
+            <option value="Professor Dino">Professor Dino</option>
+            <option value="Captain Sparkle">Captain Sparkle</option>
+            <option value="Sir Ribbit">Sir Ribbit</option>
+          </select>
+          <p id="studio-buddy-blurb" class="control-hint"></p>
+        </div>
+
+        <fieldset class="control-group" style="border:0;padding:0;margin:0 0 var(--space-3);">
+          <legend>Tone</legend>
+          <div class="radio-pills">
+            <input type="radio" id="silly-tiny" name="silliness" value="Tiny Giggle">
+            <label for="silly-tiny">Tiny Giggle</label>
+
+            <input type="radio" id="silly-goofy" name="silliness" value="Super Goofy" checked>
+            <label for="silly-goofy">Super Goofy</label>
+
+            <input type="radio" id="silly-max" name="silliness" value="MAXIMUM BANANAS">
+            <label for="silly-max">MAXIMUM BANANAS</label>
+          </div>
+        </fieldset>
+
+        <div class="control-group">
+          <label for="studio-model">LLM Model (Groq)</label>
+          <select class="field-select" id="studio-model">
+            <option value="qwen/qwen3.8-27b">Qwen 3.8 27B — Fast Web Chat (Best)</option>
+          </select>
+        </div>
+
+        <div class="sidebar-actions">
+          <button type="button" class="btn btn--sun" id="btn-boop">Test Connection</button>
+          <button type="button" class="btn" data-open-knobs>Settings</button>
+          <button type="button" class="btn" id="btn-clear-chat" disabled>New Chat</button>
+          <button type="button" class="btn" id="btn-export-chat" disabled>Save Log</button>
+        </div>
+        <div id="boop-status" aria-live="polite" class="control-hint"></div>
+      </aside>
+
+      <!-- Main Full-Height LLM Chat & Optional Docs Workspace -->
+      <section class="workspace-col" aria-label="LLM Chat Workspace">
+        <div class="workspace-bar">
+          <div class="studio-tabs" role="tablist" aria-label="Workspace mode">
+            <button type="button" role="tab" id="tab-chat" class="btn btn--primary" aria-selected="true" aria-controls="panel-chat">Web Chat</button>
+            <button type="button" role="tab" id="tab-backpack" class="btn" aria-selected="false" aria-controls="panel-backpack">Upload Docs (Optional)</button>
+          </div>
+          <button type="button" class="btn btn--sun" id="btn-surprise">Surprise Me</button>
+        </div>
+
+        <!-- Chat Panel -->
+        <div id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" class="chat-box chat-box--full">
+          <div class="chat-log" id="chat-log" aria-live="polite">
+            <div class="chat-empty card-3d" id="chat-empty">
+              <h1>Ask anything across the web</h1>
+              <p>
+                I search multiple websites in real time (Wikipedia, Web, News, and Science), read top pages, and give you clear answers with clickable sources.
+              </p>
+              <div class="chat-starters" id="chat-starters"></div>
+            </div>
+          </div>
+
+          <form class="chat-compose" id="chat-form">
+            <label class="sr-only" for="chat-input">Ask anything across the web</label>
+            <input class="field-input" id="chat-input" type="text" placeholder="Ask anything — I will search many websites to answer..." autocomplete="off">
+            <button type="submit" class="btn btn--primary" id="btn-send">Send</button>
+          </form>
+        </div>
+
+        <!-- Optional Document Upload / RAG Panel -->
+        <div id="panel-backpack" role="tabpanel" aria-labelledby="tab-backpack" class="backpack-panel" hidden>
+          <div>
+            <h2 class="studio-panel__title">Upload Documents (Optional RAG)</h2>
+            <p class="control-hint" style="margin-bottom:0.75rem;">
+              Upload PDF, DOCX, TXT, MD or CSV files if you also want your chatbot to cite local files alongside web search.
+            </p>
+            <form id="upload-form" style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;">
+              <label class="sr-only" for="upload-files">Choose documents to upload</label>
+              <input class="field-input" id="upload-files" type="file" accept=".pdf,.docx,.txt,.md,.csv" multiple style="flex:1;min-width:220px;">
+              <button type="submit" class="btn btn--primary">Add Documents</button>
+            </form>
+            <div id="upload-status" aria-live="polite" style="margin-top:0.55rem;font-size:0.86rem;font-weight:600;"></div>
+          </div>
+
+          <div>
+            <h3 style="font-family:var(--font-display);margin:0 0 0.5rem;">Uploaded Documents</h3>
+            <div id="docs-list" style="display:grid;gap:0.5rem;"></div>
+          </div>
+
+          <div>
+            <h3 style="font-family:var(--font-display);margin:0 0 0.35rem;">Test Document Retrieval</h3>
+            <p class="control-hint" style="margin-bottom:0.5rem;">
+              Preview matching passages from your uploaded files without calling the LLM.
+            </p>
+            <form id="detective-form" style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <label class="sr-only" for="detective-query">Document retrieval test query</label>
+              <input class="field-input" id="detective-query" type="text" placeholder="For example: What are the key facts?" style="flex:1;min-width:200px;">
+              <button type="submit" class="btn btn--sky">Find Passages</button>
+            </form>
+            <div id="detective-results" style="margin-top:0.65rem;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Accessible Settings Modal Dialog -->
+  <div class="dialog-backdrop" data-knobs-dialog hidden>
+    <div class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="knobs-title">
+      <div class="dialog-card__head">
+        <h2 id="knobs-title" style="font-family:var(--font-display);margin:0;font-size:1.35rem;">Chatbot &amp; Web Search Settings</h2>
+        <button type="button" class="btn" data-close-knobs>Close</button>
+      </div>
+
+      <div class="control-group">
+        <label for="knob-key">Optional Groq API Key override (kept in browser memory)</label>
+        <input class="field-input" id="knob-key" type="password" placeholder="Uses .streamlit/secrets.toml by default">
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div class="control-group">
+          <label for="knob-web-sources">Websites per search (1-12)</label>
+          <input class="field-input" id="knob-web-sources" type="number" min="1" max="12" value="8">
+        </div>
+        <div class="control-group">
+          <label for="knob-temp">Creativity (temperature)</label>
+          <input class="field-input" id="knob-temp" type="number" min="0" max="1" step="0.05" value="0.7">
+        </div>
+        <div class="control-group">
+          <label for="knob-tokens">Max answer tokens</label>
+          <input class="field-input" id="knob-tokens" type="number" min="128" max="4096" step="128" value="1024">
+        </div>
+        <div class="control-group">
+          <label for="knob-context-window">Context window (tokens)</label>
+          <input class="field-input" id="knob-context-window" type="number" min="4096" max="32768" step="1024" value="8192">
+        </div>
+        <div class="control-group">
+          <label for="knob-turns">Memory turns</label>
+          <input class="field-input" id="knob-turns" type="number" min="0" max="10" step="1" value="6">
+        </div>
+        <div class="control-group">
+          <label for="knob-mode">Doc search mode</label>
+          <select class="field-select" id="knob-mode">
+            <option value="Hybrid">Hybrid (Vectors + BM25)</option>
+            <option value="Semantic">Semantic (Vectors)</option>
+            <option value="Keyword">Keyword (BM25)</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label for="knob-topk">Doc passages</label>
+          <input class="field-input" id="knob-topk" type="number" min="1" max="10" value="4">
+        </div>
+        <div class="control-group">
+          <label for="knob-minsim">Doc min similarity</label>
+          <input class="field-input" id="knob-minsim" type="number" min="0" max="0.8" step="0.05" value="0.25">
+        </div>
+      </div>
+
+      <div class="control-group" style="display:grid;gap:0.45rem;">
+        <label><input type="checkbox" id="knob-read-pages" checked> Read full web pages for deeper answers</label>
+        <label><input type="checkbox" id="knob-rewrite" checked> Rewrite follow-up questions automatically</label>
+        <label><input type="checkbox" id="knob-strict"> Docs-only mode (turn off web search, answer only from uploaded files)</label>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:0.6rem;align-items:end;">
+        <div>
+          <label for="knob-chunk" style="font-size:0.82rem;font-weight:700;">Chunk size</label>
+          <input class="field-input" id="knob-chunk" type="number" min="300" max="2000" step="50" value="900">
+        </div>
+        <div>
+          <label for="knob-overlap" style="font-size:0.82rem;font-weight:700;">Overlap</label>
+          <input class="field-input" id="knob-overlap" type="number" min="0" max="400" step="10" value="150">
+        </div>
+        <button type="button" class="btn btn--sky" id="btn-apply-chunk">Re-chunk</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/scripts/main.js"></script>
+</body>
+</html>
